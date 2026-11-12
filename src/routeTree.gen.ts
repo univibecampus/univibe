@@ -14,6 +14,8 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedShellRouteImport } from './routes/_authenticated/_shell'
 import { Route as AuthenticatedShellFeedRouteImport } from './routes/_authenticated/_shell/feed'
+import { Route as AuthenticatedShellHostelWarsRouteImport } from './routes/_authenticated/_shell/hostel-wars'
+import { Route as AuthenticatedShellNightRouteImport } from './routes/_authenticated/_shell/night'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -38,16 +40,31 @@ const AuthenticatedShellFeedRoute = AuthenticatedShellFeedRouteImport.update({
   path: '/feed',
   getParentRoute: () => AuthenticatedShellRoute,
 } as any)
+const AuthenticatedShellHostelWarsRoute =
+  AuthenticatedShellHostelWarsRouteImport.update({
+    id: '/hostel-wars',
+    path: '/hostel-wars',
+    getParentRoute: () => AuthenticatedShellRoute,
+  } as any)
+const AuthenticatedShellNightRoute = AuthenticatedShellNightRouteImport.update({
+  id: '/night',
+  path: '/night',
+  getParentRoute: () => AuthenticatedShellRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/feed': typeof AuthenticatedShellFeedRoute
+  '/hostel-wars': typeof AuthenticatedShellHostelWarsRoute
+  '/night': typeof AuthenticatedShellNightRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/feed': typeof AuthenticatedShellFeedRoute
+  '/hostel-wars': typeof AuthenticatedShellHostelWarsRoute
+  '/night': typeof AuthenticatedShellNightRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -56,12 +73,14 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/_shell': typeof AuthenticatedShellRouteWithChildren
   '/_authenticated/_shell/feed': typeof AuthenticatedShellFeedRoute
+  '/_authenticated/_shell/hostel-wars': typeof AuthenticatedShellHostelWarsRoute
+  '/_authenticated/_shell/night': typeof AuthenticatedShellNightRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/feed'
+  fullPaths: '/' | '/auth' | '/feed' | '/hostel-wars' | '/night'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/feed'
+  to: '/' | '/auth' | '/feed' | '/hostel-wars' | '/night'
   id:
     | '__root__'
     | '/'
@@ -69,6 +88,8 @@ export interface FileRouteTypes {
     | '/auth'
     | '/_authenticated/_shell'
     | '/_authenticated/_shell/feed'
+    | '/_authenticated/_shell/hostel-wars'
+    | '/_authenticated/_shell/night'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -114,15 +135,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedShellFeedRouteImport
       parentRoute: typeof AuthenticatedShellRoute
     }
+    '/_authenticated/_shell/hostel-wars': {
+      id: '/_authenticated/_shell/hostel-wars'
+      path: '/hostel-wars'
+      fullPath: '/hostel-wars'
+      preLoaderRoute: typeof AuthenticatedShellHostelWarsRouteImport
+      parentRoute: typeof AuthenticatedShellRoute
+    }
+    '/_authenticated/_shell/night': {
+      id: '/_authenticated/_shell/night'
+      path: '/night'
+      fullPath: '/night'
+      preLoaderRoute: typeof AuthenticatedShellNightRouteImport
+      parentRoute: typeof AuthenticatedShellRoute
+    }
   }
 }
 
 interface AuthenticatedShellRouteChildren {
   AuthenticatedShellFeedRoute: typeof AuthenticatedShellFeedRoute
+  AuthenticatedShellHostelWarsRoute: typeof AuthenticatedShellHostelWarsRoute
+  AuthenticatedShellNightRoute: typeof AuthenticatedShellNightRoute
 }
 
 const AuthenticatedShellRouteChildren: AuthenticatedShellRouteChildren = {
   AuthenticatedShellFeedRoute: AuthenticatedShellFeedRoute,
+  AuthenticatedShellHostelWarsRoute: AuthenticatedShellHostelWarsRoute,
+  AuthenticatedShellNightRoute: AuthenticatedShellNightRoute,
 }
 
 const AuthenticatedShellRouteWithChildren =

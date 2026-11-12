@@ -23,11 +23,11 @@ export function ComposeDialog({ profile }: { profile: Profile }) {
     const text = body.trim();
     if (!text) return;
     const options = poll?.map((o) => o.trim()).filter(Boolean) ?? null;
-    if (poll && (!options || options.length < 2)) return toast.error("Polls need at least 2 options");
+    if (poll && (!options || options.length < 2)) { toast.error("Polls need at least 2 options"); return; }
     setBusy(true);
     const { error } = await supabase.from("posts").insert({ body: text.slice(0, 1000), category: cat, hostel: profile.hostel!, author_id: profile.id, poll_options: options });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Posted anonymously · +10 pts for " + profile.hostel);
     setBody(""); setPoll(null); setCat("general"); setOpen(false);
     qc.invalidateQueries({ queryKey: ["posts"] });

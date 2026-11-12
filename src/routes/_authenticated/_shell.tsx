@@ -84,7 +84,7 @@ function Onboarding({ handle }: { handle: string }) {
     const { data: u } = await supabase.auth.getUser();
     const { error } = await supabase.from("profiles").update({ hostel: picked }).eq("id", u.user!.id);
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success(`Welcome to ${picked}!`);
     qc.invalidateQueries({ queryKey: ["profile"] });
   }

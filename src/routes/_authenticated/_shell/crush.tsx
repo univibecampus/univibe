@@ -49,7 +49,7 @@ function CrushRadar() {
     setBusy(true);
     const { error } = await supabase.rpc("add_crush", { _target: target.trim() });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setTarget("");
     toast.success("Locked in. They'll never know… unless it's mutual 🤫");
     qc.invalidateQueries({ queryKey: ["crushes"] });
@@ -61,7 +61,7 @@ function CrushRadar() {
   }
   async function saveInsta() {
     const { error } = await supabase.rpc("set_instagram", { _handle: insta });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setInsta("");
     toast.success("Instagram linked privately");
     qc.invalidateQueries({ queryKey: ["has-insta"] });

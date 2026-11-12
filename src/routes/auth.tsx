@@ -41,14 +41,14 @@ function AuthPage() {
   async function sendCode(e?: React.FormEvent) {
     e?.preventDefault();
     const clean = email.trim().toLowerCase();
-    if (!isCuEmail(clean)) return toast.error("Use your @cuchd.in or @cumail.in email");
+    if (!isCuEmail(clean)) { toast.error("Use your @cuchd.in or @cumail.in email"); return; }
     setBusy(true);
     const { error } = await supabase.auth.signInWithOtp({
       email: clean,
       options: { shouldCreateUser: true, emailRedirectTo: window.location.origin },
     });
     setBusy(false);
-    if (error) return toast.error(error.message.includes("Database error") ? "Only CU emails are allowed" : error.message);
+    if (error) { toast.error(error.message.includes("Database error") ? "Only CU emails are allowed" : error.message); return; }
     setEmail(clean);
     setStep("code");
     toast.success("Code sent! Check your CU inbox (and spam).");
@@ -59,7 +59,7 @@ function AuthPage() {
     setBusy(true);
     const { error } = await supabase.auth.verifyOtp({ email, token: code, type: "email" });
     setBusy(false);
-    if (error) return toast.error("That code didn't work — try again");
+    if (error) { toast.error("That code didn't work — try again"); return; }
     navigate({ to: "/feed", replace: true });
   }
 

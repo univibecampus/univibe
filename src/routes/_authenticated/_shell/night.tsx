@@ -66,7 +66,7 @@ function MessPulse({ profile }: { profile: Profile }) {
       { user_id: profile.id, hostel: profile.hostel!, meal, stars, tag: tag === undefined ? existing?.tag ?? null : tag, day: new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date()) },
       { onConflict: "user_id,meal,day" },
     );
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     qc.invalidateQueries({ queryKey: ["mess"] });
     qc.invalidateQueries({ queryKey: ["mess-mine"] });
   }
@@ -132,7 +132,7 @@ function AfterHours({ profile }: { profile: Profile }) {
 
   async function send() {
     const body = text.trim();
-    if (!body) return;
+    if (!body) return undefined;
     setText("");
     const { error } = await supabase.from("night_messages").insert({ body: body.slice(0, 400), author_id: profile.id });
     if (error) { setText(body); return toast.error("Room is closed or message failed"); }

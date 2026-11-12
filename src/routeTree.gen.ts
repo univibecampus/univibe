@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedShellRouteImport } from './routes/_authenticated/_shell'
+import { Route as AuthenticatedShellCrushRouteImport } from './routes/_authenticated/_shell/crush'
 import { Route as AuthenticatedShellFeedRouteImport } from './routes/_authenticated/_shell/feed'
 import { Route as AuthenticatedShellHostelWarsRouteImport } from './routes/_authenticated/_shell/hostel-wars'
 import { Route as AuthenticatedShellNightRouteImport } from './routes/_authenticated/_shell/night'
@@ -35,6 +36,11 @@ const AuthenticatedShellRoute = AuthenticatedShellRouteImport.update({
   id: '/_shell',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedShellCrushRoute = AuthenticatedShellCrushRouteImport.update({
+  id: '/crush',
+  path: '/crush',
+  getParentRoute: () => AuthenticatedShellRoute,
+} as any)
 const AuthenticatedShellFeedRoute = AuthenticatedShellFeedRouteImport.update({
   id: '/feed',
   path: '/feed',
@@ -55,6 +61,7 @@ const AuthenticatedShellNightRoute = AuthenticatedShellNightRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/crush': typeof AuthenticatedShellCrushRoute
   '/feed': typeof AuthenticatedShellFeedRoute
   '/hostel-wars': typeof AuthenticatedShellHostelWarsRoute
   '/night': typeof AuthenticatedShellNightRoute
@@ -62,6 +69,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/crush': typeof AuthenticatedShellCrushRoute
   '/feed': typeof AuthenticatedShellFeedRoute
   '/hostel-wars': typeof AuthenticatedShellHostelWarsRoute
   '/night': typeof AuthenticatedShellNightRoute
@@ -72,21 +80,23 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/_shell': typeof AuthenticatedShellRouteWithChildren
+  '/_authenticated/_shell/crush': typeof AuthenticatedShellCrushRoute
   '/_authenticated/_shell/feed': typeof AuthenticatedShellFeedRoute
   '/_authenticated/_shell/hostel-wars': typeof AuthenticatedShellHostelWarsRoute
   '/_authenticated/_shell/night': typeof AuthenticatedShellNightRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/feed' | '/hostel-wars' | '/night'
+  fullPaths: '/' | '/auth' | '/crush' | '/feed' | '/hostel-wars' | '/night'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/feed' | '/hostel-wars' | '/night'
+  to: '/' | '/auth' | '/crush' | '/feed' | '/hostel-wars' | '/night'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/_shell'
+    | '/_authenticated/_shell/crush'
     | '/_authenticated/_shell/feed'
     | '/_authenticated/_shell/hostel-wars'
     | '/_authenticated/_shell/night'
@@ -128,6 +138,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedShellRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/_shell/crush': {
+      id: '/_authenticated/_shell/crush'
+      path: '/crush'
+      fullPath: '/crush'
+      preLoaderRoute: typeof AuthenticatedShellCrushRouteImport
+      parentRoute: typeof AuthenticatedShellRoute
+    }
     '/_authenticated/_shell/feed': {
       id: '/_authenticated/_shell/feed'
       path: '/feed'
@@ -153,12 +170,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedShellRouteChildren {
+  AuthenticatedShellCrushRoute: typeof AuthenticatedShellCrushRoute
   AuthenticatedShellFeedRoute: typeof AuthenticatedShellFeedRoute
   AuthenticatedShellHostelWarsRoute: typeof AuthenticatedShellHostelWarsRoute
   AuthenticatedShellNightRoute: typeof AuthenticatedShellNightRoute
 }
 
 const AuthenticatedShellRouteChildren: AuthenticatedShellRouteChildren = {
+  AuthenticatedShellCrushRoute: AuthenticatedShellCrushRoute,
   AuthenticatedShellFeedRoute: AuthenticatedShellFeedRoute,
   AuthenticatedShellHostelWarsRoute: AuthenticatedShellHostelWarsRoute,
   AuthenticatedShellNightRoute: AuthenticatedShellNightRoute,

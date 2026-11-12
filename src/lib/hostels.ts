@@ -15,7 +15,8 @@ export const ALL_HOSTELS: string[] = HOSTEL_GROUPS.flatMap((g) => [...g.items]);
 export const ALLOWED_DOMAINS = ["cuchd.in", "cumail.in"];
 export function isCuEmail(email: string) {
   const parts = email.trim().toLowerCase().split("@");
-  return parts.length === 2 && parts[0].length > 0 && ALLOWED_DOMAINS.includes(parts[1]);
+  const [user, domain] = parts;
+  return parts.length === 2 && !!user && !!domain && ALLOWED_DOMAINS.includes(domain);
 }
 
 export const CATEGORIES = [

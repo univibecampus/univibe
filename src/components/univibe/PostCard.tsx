@@ -24,18 +24,18 @@ export function PostCard({ post, myVote, poll, myId }: { post: FeedPost; myVote:
     const res = myVote === v
       ? await supabase.from("post_votes").delete().eq("post_id", post.id).eq("user_id", myId)
       : await supabase.from("post_votes").upsert({ post_id: post.id, user_id: myId, value: v });
-    if (res.error) return toast.error(res.error.message);
+    if (res.error) { toast.error(res.error.message); return; }
     qc.invalidateQueries({ queryKey: ["posts"] });
   }
   async function votePoll(i: number) {
     if (poll.mine !== null) return;
     const { error } = await supabase.from("poll_votes").insert({ post_id: post.id, user_id: myId, option_idx: i });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     qc.invalidateQueries({ queryKey: ["posts"] });
   }
   async function remove() {
     const { error } = await supabase.from("posts").delete().eq("id", post.id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     qc.invalidateQueries({ queryKey: ["posts"] });
   }
   const total = poll.counts.reduce((a, b) => a + b, 0);
@@ -55,7 +55,7 @@ export function PostCard({ post, myVote, poll, myId }: { post: FeedPost; myVote:
       {post.poll_options && post.poll_options.length > 0 && (
         <div className="mt-3 space-y-2">
           {post.poll_options.map((o, i) => {
-            const pct = total ? Math.round((poll.counts[i] / total) * 100) : 0;
+            const pct = total ? Math.round(((poll.counts[i] ?? 0) / total) * 100) : 0;
             return (
               <button key={i} onClick={() => votePoll(i)} disabled={poll.mine !== null} className="relative w-full overflow-hidden rounded-xl border px-3 py-2 text-left text-sm">
                 {poll.mine !== null && <span className="bg-neon absolute inset-y-0 left-0 opacity-30" style={{ width: `${pct}%` }} />}
@@ -94,9 +94,9 @@ function Comments({ postId, myId }: { postId: string; myId: string }) {
   });
   async function send() {
     const body = text.trim();
-    if (!body) return;
+    if (!body) return undefined;
     const { error } = await supabase.from("comments").insert({ post_id: postId, body: body.slice(0, 500), parent_id: replyTo?.id ?? null, author_id: myId });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setText(""); setReplyTo(null);
     qc.invalidateQueries({ queryKey: ["comments", postId] });
     qc.invalidateQueries({ queryKey: ["posts"] });

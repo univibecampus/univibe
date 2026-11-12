@@ -1,0 +1,14 @@
+{
+  "name": "UniVibe — CU Campus Radar",
+  "short_name": "UniVibe",
+  "description": "Anonymous campus feed, Hostel Wars and Crush Radar for Chandigarh University.",
+  "start_url": "/feed",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#09090B",
+  "theme_color": "#09090B",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

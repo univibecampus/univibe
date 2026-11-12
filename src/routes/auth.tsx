@@ -83,7 +83,7 @@ function AuthPage() {
         <div className="mt-6 space-y-5">
           <h1 className="text-3xl font-bold">Enter your code</h1>
           <p className="text-muted-foreground">Sent to <span className="text-foreground">{email}</span>. You can also just tap the link in the email.</p>
-          <InputOTP maxLength={8} value={code} onChange={setCode} onComplete={verify}>
+          <InputOTP maxLength={6} value={code} onChange={setCode} onComplete={verify}>
             <InputOTPGroup>
               {Array.from({ length: 6 }).map((_, i) => <InputOTPSlot key={i} index={i} className="h-12 w-11 text-lg" />)}
             </InputOTPGroup>

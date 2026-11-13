@@ -1,5 +1,13 @@
-import logo from "@/assets/univibe-logo-v2.png.asset.json";
+import { LOGO_SVG } from "./logo-svg";
 
 export function Logo({ size = 40 }: { size?: number }) {
-  return <img src={logo.url} alt="UniVibe" width={size} height={size} className="rounded-2xl" />;
+  return (
+    <span
+      role="img"
+      aria-label="UniVibe"
+      className="inline-block shrink-0 overflow-hidden rounded-2xl"
+      style={{ width: size, height: size }}
+      dangerouslySetInnerHTML={{ __html: LOGO_SVG.replace("<svg ", '<svg width="100%" height="100%" ') }}
+    />
+  );
 }

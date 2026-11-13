@@ -135,7 +135,7 @@ function AfterHours({ profile }: { profile: Profile }) {
     if (!body) return undefined;
     setText("");
     const { error } = await supabase.from("night_messages").insert({ body: body.slice(0, 400), author_id: profile.id });
-    if (error) { setText(body); return toast.error("Room is closed or message failed"); }
+    if (error) { setText(body); toast.error("Room is closed or message failed"); return; }
     qc.invalidateQueries({ queryKey: ["night"] });
   }
 

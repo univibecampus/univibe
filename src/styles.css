@@ -169,3 +169,27 @@
   100% { transform: translateY(-110vh) scale(1.2); opacity: 0; }
 }
 .heart-float { animation: float-up 2.8s ease-out forwards; }
+/* Native iOS App Feel & Zero-Lag GPU Optimization */
+html, body {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  overscroll-behavior-y: none;
+}
+
+button, a, [role="button"] {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 75ms cubic-bezier(0.2, 0, 0, 1), opacity 90ms ease !important;
+}
+
+button:active, a:active, [role="button"]:active {
+  transform: scale(0.96);
+}
+
+/* GPU-accelerated blurs so iPhone Safari doesn't drop frames */
+[class*="blur-[1"] {
+  filter: blur(48px) !important;
+  will-change: transform;
+  transform: translateZ(0);
+}

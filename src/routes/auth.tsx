@@ -71,8 +71,8 @@ export function AuthPage() {
       toast.error("Only @cuchd.in or @cumail.in student emails are allowed.");
       return;
     }
-    if (password.length < 6) {
-      toast.error("Create a password with at least 6 characters.");
+    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+      toast.error("Use a strong password (min 8 chars with letters & numbers).");
       return;
     }
 
@@ -142,7 +142,7 @@ export function AuthPage() {
               password,
             });
             if (signInErr) {
-              toast.error("Account already exists. Use Sign In or Forgot password.");
+              toast.error("Account already exists. Use Sign In.");
               setMode("signin");
               setStep("credentials");
               return;
@@ -152,10 +152,16 @@ export function AuthPage() {
             return;
           }
         } else if (!signUpData.session) {
-          await supabase.auth.signInWithPassword({
+          const { error: loginErr } = await supabase.auth.signInWithPassword({
             email: cleanEmail,
             password,
           });
+          if (loginErr) {
+            toast.success("Account created! Please sign in now.");
+            setMode("signin");
+            setStep("credentials");
+            return;
+          }
         }
 
         toast.success("CU email verified! Welcome to UniVibe.");
@@ -174,7 +180,7 @@ export function AuthPage() {
 
         const { error: upErr } = await supabase.auth.updateUser({ password });
         if (upErr) {
-          toast.error("Verified! Please use Sign In if your account already exists.");
+          toast.error("Verified! Please sign in with your existing password.");
           setMode("signin");
           setStep("credentials");
           return;
@@ -308,7 +314,7 @@ export function AuthPage() {
                 minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder={mode === "signin" ? "Password" : "Create password (min 6 chars)"}
+                placeholder={mode === "signin" ? "Password" : "Create strong password (e.g. Univibe@26)"}
                 className="w-full pl-11 pr-11 py-3.5 rounded-2xl bg-white/[0.04] border border-white/10 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:border-purple-500/70"
               />
               <button

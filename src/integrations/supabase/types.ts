@@ -63,6 +63,45 @@ export type Database = {
           },
         ]
       }
+      content_reports: {
+        Row: {
+          created_at: string
+          id: string
+          message_id: string | null
+          post_id: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message_id?: string | null
+          post_id?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message_id?: string | null
+          post_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "content_reports_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "night_messages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "content_reports_post_id_fkey"
+            columns: ["post_id"]
+            isOneToOne: false
+            referencedRelation: "posts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       crush_matches: {
         Row: {
           created_at: string
@@ -105,6 +144,33 @@ export type Database = {
           label?: string
           target_hash?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      email_otps: {
+        Row: {
+          attempts: number
+          consumed_at: string | null
+          email: string
+          expires_at: string
+          otp_hash: string
+          purpose: string
+        }
+        Insert: {
+          attempts?: number
+          consumed_at?: string | null
+          email: string
+          expires_at: string
+          otp_hash: string
+          purpose: string
+        }
+        Update: {
+          attempts?: number
+          consumed_at?: string | null
+          email?: string
+          expires_at?: string
+          otp_hash?: string
+          purpose?: string
         }
         Relationships: []
       }
@@ -171,18 +237,21 @@ export type Database = {
           body: string
           created_at: string
           id: string
+          report_count: number
         }
         Insert: {
           author_id?: string
           body: string
           created_at?: string
           id?: string
+          report_count?: number
         }
         Update: {
           author_id?: string
           body?: string
           created_at?: string
           id?: string
+          report_count?: number
         }
         Relationships: [
           {
@@ -256,6 +325,7 @@ export type Database = {
           hostel: string
           id: string
           poll_options: Json | null
+          report_count: number
           score: number
         }
         Insert: {
@@ -267,6 +337,7 @@ export type Database = {
           hostel: string
           id?: string
           poll_options?: Json | null
+          report_count?: number
           score?: number
         }
         Update: {
@@ -278,6 +349,7 @@ export type Database = {
           hostel?: string
           id?: string
           poll_options?: Json | null
+          report_count?: number
           score?: number
         }
         Relationships: [
@@ -336,6 +408,10 @@ export type Database = {
     Functions: {
       add_crush: { Args: { _target: string }; Returns: number }
       check_crush_matches: { Args: { _uid: string }; Returns: number }
+      consume_email_otp: {
+        Args: { _email: string; _hash: string; _purpose: string }
+        Returns: boolean
+      }
       get_hostel_leaderboard: {
         Args: never
         Returns: {
@@ -373,6 +449,7 @@ export type Database = {
           other_handle: string
         }[]
       }
+      otp_auth_user: { Args: { _email: string }; Returns: string }
       remove_crush: { Args: { _id: string }; Returns: undefined }
       set_instagram: { Args: { _handle: string }; Returns: number }
       week_start_ist: { Args: never; Returns: string }

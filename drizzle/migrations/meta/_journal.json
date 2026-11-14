@@ -8,6 +8,13 @@
       "when": 1794512607851,
       "tag": "0000_univibe_core",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794654889288,
+      "tag": "0001_otp_and_campus_safety",
+      "breakpoints": true
     }
   ]
 }

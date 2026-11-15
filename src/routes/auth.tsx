@@ -2,11 +2,17 @@ import { useServerFn } from "@tanstack/react-start";
 import { sendOtp, verifyOtpAccount } from "@/lib/otp.functions";
 import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Eye, EyeOff, Lock, Mail, ShieldCheck } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { Logo } from "@/components/univibe/Logo";
+import { isCuEmail } from "@/lib/hostels";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/auth")({
+  head: () => ({ meta: [{ title: "CU student sign-in — UniVibe" }, { name: "description", content: "Sign in with your password or verify your CU email to join UniVibe." }, { property: "og:title", content: "CU student sign-in — UniVibe" }, { property: "og:description", content: "Password sign-in and verified CU student signup." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: AuthPage,
 });
 

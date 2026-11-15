@@ -42,14 +42,12 @@ export function AuthPage() {
 
   async function sendCode(clean: string) {
     if (mode === "signup") {
-      if (password.length < 8) {
-        toast.error("Password must have at least 8 characters");
-        return false;
-      }
-      const { error } = await supabase.auth.signUp({
+      const { error } = await supabase.auth.signInWithOtp({
         email: clean,
-        password,
-        options: { emailRedirectTo: "https://univibe.club/feed" },
+        options: {
+          shouldCreateUser: true,
+          emailRedirectTo: "https://univibe.club/feed",
+        },
       });
       if (error) {
         toast.error(error.message);
@@ -85,6 +83,8 @@ export function AuthPage() {
         toast.success("Password updated! Welcome to UniVibe.");
         setPassword("");
         navigate({ to: "/feed", replace: true });
+      } catch (err: any) {
+        toast.error(err?.message || "Could not update password");
       } finally {
         setBusy(false);
       }
@@ -118,7 +118,7 @@ export function AuthPage() {
         if (!ok) return;
         setEmail(clean);
         setSent(true);
-        toast.success("Verification email sent! Check your CU inbox and spam.");
+        toast.success("Code sent! Check your CU inbox and spam.");
         return;
       }
 
@@ -126,43 +126,31 @@ export function AuthPage() {
         toast.error("Enter the 6-digit code from your email");
         return;
       }
-
-      if (mode === "signup") {
-        const { error } = await supabase.auth.verifyOtp({
-          email: clean,
-          token: code,
-          type: "signup",
-        });
-        if (error) {
-          toast.error(error.message);
-          return;
-        }
-        setPassword("");
-        navigate({ to: "/feed", replace: true });
-      } else {
-        if (password.length < 8) {
-          toast.error("New password must have at least 8 characters");
-          return;
-        }
-        const { error: verifyErr } = await supabase.auth.verifyOtp({
-          email: clean,
-          token: code,
-          type: "recovery",
-        });
-        if (verifyErr) {
-          toast.error(verifyErr.message);
-          return;
-        }
-        const { error: updateErr } = await supabase.auth.updateUser({ password });
-        if (updateErr) {
-          toast.error(updateErr.message);
-          return;
-        }
-        setPassword("");
-        navigate({ to: "/feed", replace: true });
+      if (password.length < 8) {
+        toast.error("Password must have at least 8 characters");
+        return;
       }
-    } catch {
-      toast.error("Unable to complete this request. Please try again.");
+
+      const { error: verifyErr } = await supabase.auth.verifyOtp({
+        email: clean,
+        token: code,
+        type: mode === "signup" ? "email" : "recovery",
+      });
+      if (verifyErr) {
+        toast.error(verifyErr.message);
+        return;
+      }
+
+      const { error: updateErr } = await supabase.auth.updateUser({ password });
+      if (updateErr) {
+        toast.error(updateErr.message);
+        return;
+      }
+
+      setPassword("");
+      navigate({ to: "/feed", replace: true });
+    } catch (err: any) {
+      toast.error(err?.message || "Unable to complete this request. Please try again.");
     } finally {
       setBusy(false);
     }
@@ -184,13 +172,13 @@ export function AuthPage() {
           <Input aria-label="CU email" type="email" autoComplete="email" placeholder="uid@cuchd.in" value={email} disabled={sent} onChange={e => setEmail(e.target.value)} required className="h-12 rounded-xl text-base" />
         )}
         {sent && <>
-          <p className="text-sm text-muted-foreground">Click the link in your CU email or enter the 6-digit code if shown.</p>
+          <p className="text-sm text-muted-foreground">Enter the 6-digit code sent to your CU email.</p>
           <InputOTP maxLength={6} value={code} onChange={setCode} aria-label="Verification code"><InputOTPGroup>{Array.from({ length: 6 }, (_, i) => <InputOTPSlot key={i} index={i} className="h-12 w-11 text-lg" />)}</InputOTPGroup></InputOTP>
         </>}
-        {(mode === "signin" || mode === "signup" || mode === "update_password" || sent) && <Input aria-label={mode === "signin" ? "Password" : "New password"} type="password" autoComplete={mode === "signin" ? "current-password" : "new-password"} placeholder={mode === "signin" ? "Password" : "Create password · at least 8 characters"} minLength={8} maxLength={128} value={password} onChange={e => setPassword(e.target.value)} required className="h-12 rounded-xl text-base" />}
+        {(mode === "signin" || mode === "update_password" || sent) && <Input aria-label={mode === "signin" ? "Password" : "New password"} type="password" autoComplete={mode === "signin" ? "current-password" : "new-password"} placeholder={mode === "signin" ? "Password" : "Create password · at least 8 characters"} minLength={8} maxLength={128} value={password} onChange={e => setPassword(e.target.value)} required className="h-12 rounded-xl text-base" />}
         <Button type="submit" variant="neon" size="xl" disabled={busy} className="w-full">{busy ? "Please wait…" : mode === "update_password" ? "Save new password" : mode === "signin" ? "Sign in" : !sent ? "Send verification code" : mode === "signup" ? "Verify & join" : "Reset password & sign in"}</Button>
         {mode === "signin" && <Button type="button" variant="ghost" className="text-muted-foreground" onClick={() => changeMode("reset")}>Forgot Password?</Button>}
-        {sent && <Button type="button" variant="ghost" disabled={busy} onClick={async () => { setBusy(true); try { const ok = await sendCode(email.trim().toLowerCase()); if (ok) toast.success("New email sent"); } finally { setBusy(false); } }}>Resend email</Button>}
+        {sent && <Button type="button" variant="ghost" disabled={busy} onClick={async () => { setBusy(true); try { const ok = await sendCode(email.trim().toLowerCase()); if (ok) toast.success("New code sent"); } finally { setBusy(false); } }}>Resend code</Button>}
       </form>
     </main>
   );

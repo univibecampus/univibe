@@ -6,6 +6,8 @@ import { useProfile } from "@/hooks/use-profile";
 import { PostCard, type FeedPost } from "@/components/univibe/PostCard";
 import { ComposeDialog } from "@/components/univibe/ComposeDialog";
 import { cn } from "@/lib/utils";
+import { DailyPoll } from "@/components/univibe/DailyPoll";
+import { InstallPrompt } from "@/components/univibe/InstallPrompt";
 
 export const Route = createFileRoute("/_authenticated/_shell/feed")({
   head: () => ({ meta: [{ title: "Campus Feed — UniVibe" }, { name: "description", content: "Anonymous CU campus feed." }, { property: "og:title", content: "Campus Feed — UniVibe" }, { property: "og:description", content: "Anonymous CU campus feed." }] }),
@@ -64,6 +66,7 @@ function Feed() {
   if (!profile) return null;
   return (
     <div className="px-4">
+      <div className="space-y-3 py-2"><InstallPrompt /><DailyPoll userId={profile.id} /></div>
       <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 py-2">
         {FILTERS.map((f) => (
           <button key={f.id} onClick={() => setFilter(f.id)} className={cn("shrink-0 rounded-full border px-4 py-2 text-sm transition", filter === f.id ? (f.id === "sos" ? "border-destructive bg-destructive text-destructive-foreground" : "bg-neon border-transparent font-semibold text-primary-foreground") : "glass text-muted-foreground")}>{f.label}</button>

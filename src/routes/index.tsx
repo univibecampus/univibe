@@ -4,6 +4,7 @@ import { Flame, Radar, Trophy, Moon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/univibe/Logo";
 import { supabase } from "@/integrations/supabase/client";
+import { InstallPrompt } from "@/components/univibe/InstallPrompt";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -51,6 +52,7 @@ function Landing() {
         ))}
       </div>
       <div className="mt-auto pt-10">
+        <div className="mb-3"><InstallPrompt /></div>
         <Button asChild variant="neon" size="xl" className="w-full">
           <Link to="/auth">Enter with your CU email</Link>
         </Button>

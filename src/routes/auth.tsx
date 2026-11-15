@@ -1,5 +1,3 @@
-import { useServerFn } from "@tanstack/react-start";
-import { sendOtp, verifyOtpAccount } from "@/lib/otp.functions";
 import { useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
@@ -16,42 +14,129 @@ export const Route = createFileRoute("/auth")({
   component: AuthPage,
 });
 
-type AuthMode = "signin" | "signup" | "reset";
-
 export function AuthPage() {
   const navigate = useNavigate();
-  const send = useServerFn(sendOtp);
-  const verifyCode = useServerFn(verifyOtpAccount);
   const [mode, setMode] = useState<"signin" | "signup" | "reset">("signin");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [sent, setSent] = useState(false);
   const [busy, setBusy] = useState(false);
-  function changeMode(next: typeof mode) { setMode(next); setSent(false); setCode(""); setPassword(""); }
+
+  function changeMode(next: typeof mode) {
+    setMode(next);
+    setSent(false);
+    setCode("");
+    setPassword("");
+  }
+
+  async function sendCode(clean: string) {
+    if (mode === "signup") {
+      if (password.length < 8) {
+        toast.error("Password must have at least 8 characters");
+        return false;
+      }
+      const { error } = await supabase.auth.signUp({
+        email: clean,
+        password,
+        options: { emailRedirectTo: "https://univibe.club/feed" },
+      });
+      if (error) {
+        toast.error(error.message);
+        return false;
+      }
+      return true;
+    } else {
+      const { error } = await supabase.auth.resetPasswordForEmail(clean, {
+        redirectTo: "https://univibe.club/auth",
+      });
+      if (error) {
+        toast.error(error.message);
+        return false;
+      }
+      return true;
+    }
+  }
+
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     const clean = email.trim().toLowerCase();
-    if (!isCuEmail(clean)) { toast.error("Use your @cuchd.in or @cumail.in email"); return; }
+    if (!isCuEmail(clean)) {
+      toast.error("Use your @cuchd.in or @cumail.in email");
+      return;
+    }
     setBusy(true);
     try {
-      if (mode !== "signin" && !sent) {
-        const result = await send({ data: { email: clean, purpose: mode === "signup" ? "signup" : "reset" } });
-        if (!result.ok) { toast.error(result.error); return; }
-        setEmail(clean); setSent(true); toast.success("Code sent. Check your CU inbox and spam."); return;
+      if (mode === "signin") {
+        if (password.length < 8) {
+          toast.error("Password must have at least 8 characters");
+          return;
+        }
+        const { error } = await supabase.auth.signInWithPassword({ email: clean, password });
+        if (error) {
+          toast.error("Email or password didn’t match. Try again or reset your password.");
+          return;
+        }
+        setPassword("");
+        navigate({ to: "/feed", replace: true });
+        return;
       }
-      if (password.length < 8) { toast.error("Password must have at least 8 characters"); return; }
-      if (mode !== "signin") {
-        if (!/^\d{6}$/.test(code)) { toast.error("Enter the 6-digit code"); return; }
-        const result = await verifyCode({ data: { email: clean, purpose: mode === "signup" ? "signup" : "reset", code, password } });
-        if (!result.ok) { toast.error(result.error); return; }
+
+      if (!sent) {
+        const ok = await sendCode(clean);
+        if (!ok) return;
+        setEmail(clean);
+        setSent(true);
+        toast.success("Verification email/code sent! Check your CU inbox and spam.");
+        return;
       }
-      const { error } = await supabase.auth.signInWithPassword({ email: clean, password });
-      if (error) { toast.error(mode === "signin" ? "Email or password didn’t match. Try again or reset your password." : "Password saved. Please sign in."); return; }
-      setPassword(""); navigate({ to: "/feed", replace: true });
-    } catch { toast.error("Unable to complete this request. Please try again."); }
-    finally { setBusy(false); }
+
+      if (!/^\d{6}$/.test(code)) {
+        toast.error("Enter the 6-digit code from your email");
+        return;
+      }
+
+      if (mode === "signup") {
+        const { error } = await supabase.auth.verifyOtp({
+          email: clean,
+          token: code,
+          type: "signup",
+        });
+        if (error) {
+          toast.error(error.message);
+          return;
+        }
+        setPassword("");
+        navigate({ to: "/feed", replace: true });
+      } else {
+        if (password.length < 8) {
+          toast.error("New password must have at least 8 characters");
+          return;
+        }
+        const { error: verifyErr } = await supabase.auth.verifyOtp({
+          email: clean,
+          token: code,
+          type: "recovery",
+        });
+        if (verifyErr) {
+          toast.error(verifyErr.message);
+          return;
+        }
+        const { error: updateErr } = await supabase.auth.updateUser({ password });
+        if (updateErr) {
+          toast.error(updateErr.message);
+          return;
+        }
+        setPassword("");
+        navigate({ to: "/feed", replace: true });
+      }
+    } catch {
+      toast.error("Unable to complete this request. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
+
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col px-6 pt-12 pb-12">
       <Button variant="ghost" onClick={() => sent ? setSent(false) : mode === "reset" ? changeMode("signin") : navigate({ to: "/" })} className="mb-8 w-fit text-muted-foreground"><ArrowLeft className="h-4 w-4" /> Back</Button>
@@ -64,13 +149,13 @@ export function AuthPage() {
         <h1 className="text-3xl font-bold">{mode === "signin" ? "Welcome back" : mode === "reset" ? "Reset your password" : sent ? "Verify your CU email" : "Join the CU vibe"}</h1>
         <Input aria-label="CU email" type="email" autoComplete="email" placeholder="uid@cuchd.in" value={email} disabled={sent} onChange={e => setEmail(e.target.value)} required className="h-12 rounded-xl text-base" />
         {sent && <>
-          <p className="text-sm text-muted-foreground">Your code expires in 10 minutes.</p>
+          <p className="text-sm text-muted-foreground">Enter the 6-digit code sent to your CU email (or click the link in the email).</p>
           <InputOTP maxLength={6} value={code} onChange={setCode} aria-label="Verification code"><InputOTPGroup>{Array.from({ length: 6 }, (_, i) => <InputOTPSlot key={i} index={i} className="h-12 w-11 text-lg" />)}</InputOTPGroup></InputOTP>
         </>}
-        {(mode === "signin" || sent) && <Input aria-label={mode === "signin" ? "Password" : "New password"} type="password" autoComplete={mode === "signin" ? "current-password" : "new-password"} placeholder={mode === "signin" ? "Password" : "New password · at least 8 characters"} minLength={8} maxLength={128} value={password} onChange={e => setPassword(e.target.value)} required className="h-12 rounded-xl text-base" />}
+        {(mode === "signin" || mode === "signup" || sent) && <Input aria-label={mode === "signin" ? "Password" : "New password"} type="password" autoComplete={mode === "signin" ? "current-password" : "new-password"} placeholder={mode === "signin" ? "Password" : "Create password · at least 8 characters"} minLength={8} maxLength={128} value={password} onChange={e => setPassword(e.target.value)} required className="h-12 rounded-xl text-base" />}
         <Button type="submit" variant="neon" size="xl" disabled={busy} className="w-full">{busy ? "Please wait…" : mode === "signin" ? "Sign in" : !sent ? "Send verification code" : mode === "signup" ? "Verify & join" : "Reset password & sign in"}</Button>
-        {mode === "signin" && <Button variant="ghost" className="text-muted-foreground" onClick={() => changeMode("reset")}>Forgot Password?</Button>}
-        {sent && <Button variant="ghost" disabled={busy} onClick={async () => { setBusy(true); try { const r = await send({ data: { email, purpose: mode === "signup" ? "signup" : "reset" } }); r.ok ? toast.success("New code sent") : toast.error(r.error); } catch { toast.error("Unable to resend code"); } finally { setBusy(false); } }}>Resend code</Button>}
+        {mode === "signin" && <Button type="button" variant="ghost" className="text-muted-foreground" onClick={() => changeMode("reset")}>Forgot Password?</Button>}
+        {sent && <Button type="button" variant="ghost" disabled={busy} onClick={async () => { setBusy(true); try { const ok = await sendCode(email.trim().toLowerCase()); if (ok) toast.success("New code sent"); } finally { setBusy(false); } }}>Resend code</Button>}
       </form>
     </main>
   );

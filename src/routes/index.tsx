@@ -39,7 +39,7 @@ function Landing() {
       <div className="flex flex-col items-center text-center">
         <div className="shadow-glow rounded-3xl"><Logo size={104} /></div>
         <h1 className="mt-8 text-5xl font-extrabold"><span className="text-neon">UniVibe</span></h1>
-        <p className="mt-3 text-lg text-muted-foreground">Chandigarh University's anonymous campus radar.</p>
+        <p className="mt-3 text-lg text-muted-foreground">An independent student community radar for CU campus.</p>
       </div>
       <div className="mt-10 grid grid-cols-2 gap-3">
         {FEATURES.map((f) => (
@@ -55,6 +55,7 @@ function Landing() {
           <Link to="/auth">Enter with your CU email</Link>
         </Button>
         <p className="mt-3 text-center text-xs text-muted-foreground">Only @cuchd.in and @cumail.in. Your name and email are never shown.</p>
+        <footer className="mt-5 text-center text-xs text-muted-foreground">Not affiliated with, endorsed by, or officially connected to Chandigarh University.</footer>
       </div>
     </main>
   );

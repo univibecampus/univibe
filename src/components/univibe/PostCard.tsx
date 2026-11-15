@@ -8,6 +8,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { CATEGORIES } from "@/lib/hostels";
 import { timeAgo } from "@/lib/ist";
 import { cn } from "@/lib/utils";
+import { ReportButton } from "./ReportButton";
+import { contentSafetyError } from "@/lib/campus-safety";
 
 export type FeedPost = {
   id: string; body: string; category: string; hostel: string; score: number; comment_count: number;
@@ -71,6 +73,7 @@ export function PostCard({ post, myVote, poll, myId }: { post: FeedPost; myVote:
         <span className="min-w-6 text-center text-sm font-semibold text-foreground">{post.score}</span>
         <button aria-label="Downvote" onClick={() => vote(-1)} className={cn("rounded-full p-1.5", myVote === -1 && "text-secondary")}><ArrowBigDown className={cn("h-5 w-5", myVote === -1 && "fill-current")} /></button>
         <button onClick={() => setShowComments((s) => !s)} className="ml-3 flex items-center gap-1 rounded-full px-2 py-1.5 text-sm"><MessageCircle className="h-4 w-4" />{post.comment_count}</button>
+        <ReportButton userId={myId} postId={post.id} />
         {post.author_id === myId && <button aria-label="Delete" onClick={remove} className="ml-auto p-1.5"><Trash2 className="h-4 w-4" /></button>}
       </div>
       {showComments && <Comments postId={post.id} myId={myId} />}
@@ -95,6 +98,8 @@ function Comments({ postId, myId }: { postId: string; myId: string }) {
   async function send() {
     const body = text.trim();
     if (!body) return undefined;
+    const safety = contentSafetyError(body);
+    if (safety) { toast.error(safety); return; }
     const { error } = await supabase.from("comments").insert({ post_id: postId, body: body.slice(0, 500), parent_id: replyTo?.id ?? null, author_id: myId });
     if (error) { toast.error(error.message); return; }
     setText(""); setReplyTo(null);

@@ -14,6 +14,32 @@ export type Database = {
   }
   public: {
     Tables: {
+      campus_poll_votes: {
+        Row: {
+          option_index: number
+          poll_date: string
+          user_id: string
+        }
+        Insert: {
+          option_index: number
+          poll_date?: string
+          user_id: string
+        }
+        Update: {
+          option_index?: number
+          poll_date?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campus_poll_votes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       comments: {
         Row: {
           author_id: string
@@ -412,6 +438,8 @@ export type Database = {
         Args: { _email: string; _hash: string; _purpose: string }
         Returns: boolean
       }
+      crush_activity_today: { Args: never; Returns: number }
+      daily_poll_pulse: { Args: never; Returns: Json }
       get_hostel_leaderboard: {
         Args: never
         Returns: {

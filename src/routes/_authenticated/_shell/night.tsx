@@ -10,6 +10,8 @@ import { useProfile, type Profile } from "@/hooks/use-profile";
 import { useNow } from "@/hooks/use-now";
 import { formatCountdown, isAfterHours, nextUnlock, nightCloses, timeAgo } from "@/lib/ist";
 import { cn } from "@/lib/utils";
+import { ReportButton } from "@/components/univibe/ReportButton";
+import { contentSafetyError } from "@/lib/campus-safety";
 
 export const Route = createFileRoute("/_authenticated/_shell/night")({
   head: () => ({ meta: [{ title: "Mess Pulse & After-Hours — UniVibe" }, { name: "description", content: "Rate today's mess food and join the 10 PM After-Hours room." }, { property: "og:title", content: "Mess Pulse & After-Hours — UniVibe" }, { property: "og:description", content: "Rate today's mess and join the 10 PM room." }] }),
@@ -124,7 +126,7 @@ function AfterHours({ profile }: { profile: Profile }) {
   useEffect(() => {
     if (!open) return;
     const ch = supabase.channel(`night-${Math.random().toString(36).slice(2)}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "night_messages" }, () => qc.invalidateQueries({ queryKey: ["night"] }))
+      .on("postgres_changes", { event: "*", schema: "public", table: "night_messages" }, () => qc.invalidateQueries({ queryKey: ["night"] }))
       .subscribe();
     return () => { supabase.removeChannel(ch); };
   }, [open, qc]);
@@ -133,6 +135,8 @@ function AfterHours({ profile }: { profile: Profile }) {
   async function send() {
     const body = text.trim();
     if (!body) return undefined;
+    const safety = contentSafetyError(body);
+    if (safety) { toast.error(safety); return; }
     setText("");
     const { error } = await supabase.from("night_messages").insert({ body: body.slice(0, 400), author_id: profile.id });
     if (error) { setText(body); toast.error("Room is closed or message failed"); return; }
@@ -160,6 +164,7 @@ function AfterHours({ profile }: { profile: Profile }) {
             <div key={m.id} className={cn("max-w-[85%] rounded-2xl px-3 py-2", me ? "bg-neon ml-auto text-primary-foreground" : "glass")}>
               {!me && <p className="text-[11px] font-semibold text-primary">{m.author?.handle} · {m.author?.hostel}</p>}
               <p className="break-words text-sm">{m.body}</p>
+              <ReportButton userId={profile.id} messageId={m.id} />
               <p className={cn("text-right text-[10px]", me ? "opacity-70" : "text-muted-foreground")}>{timeAgo(m.created_at)}</p>
             </div>
           );

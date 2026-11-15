@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## App architecture
+- Bundle the exact uploaded logo through a local React image import so deployments do not depend on an external asset host.
+- Implement custom email verification with TanStack server functions and Brevo's connected HTTP API; do not deploy duplicate Edge Functions.
+- Keep OTP hashes purpose-bound with HMAC, single-use database consumption and server-enforced expiry; admin account writes follow successful verification only.
+- Enforce campus safety in database triggers as well as client validation so direct API writes cannot bypass it.
+- Keep daily votes immutable and expose only own votes plus vote-gated aggregate counts to protect student privacy.
+- Use manifest-only install support and native prompts; no offline caching is requested, so do not register app-shell service workers.

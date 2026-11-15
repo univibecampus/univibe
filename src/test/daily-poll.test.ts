@@ -1,0 +1,4 @@
+import { expect, it } from "vitest";
+import { istPollDate, nextPollReset, pollPercent, pollVerdict } from "@/lib/daily-poll";
+it("resets the poll at midnight IST", () => { const now=new Date("2026-11-15T18:29:59Z"); expect(istPollDate(now)).toBe("2026-11-15"); expect(nextPollReset(now).toISOString()).toBe("2026-11-15T18:30:00.000Z"); expect(istPollDate(new Date("2026-11-15T18:30:00Z"))).toBe("2026-11-16"); });
+it("calculates actual percentages for verdicts", () => { expect(pollPercent(68,100)).toBe(68); expect(pollVerdict(68,100)).toContain("Majority"); expect(pollVerdict(14,100)).toContain("Unpopular"); expect(pollPercent(0,0)).toBe(0); });

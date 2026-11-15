@@ -6,3 +6,6 @@
 - [ ] Add unique reports and hide posts at three reports.
 - [ ] Add client/server anti-doxxing and harassment validation with tests.
 - [ ] Verify sign-in, signup/reset delivery, and report flows end to end.
+- [ ] Add daily campus poll with one vote per student per IST day, live totals, vote-gated results and sharing.
+- [ ] Add manifest and dismissible Android/iPhone install controls (manifest-only; no offline caching requested).
+- [ ] Verify daily poll and install controls.

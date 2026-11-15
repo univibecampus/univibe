@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { CATEGORIES, type CategoryId } from "@/lib/hostels";
 import type { Profile } from "@/hooks/use-profile";
 import { cn } from "@/lib/utils";
+import { contentSafetyError } from "@/lib/campus-safety";
 
 export function ComposeDialog({ profile }: { profile: Profile }) {
   const [open, setOpen] = useState(false);
@@ -24,8 +25,11 @@ export function ComposeDialog({ profile }: { profile: Profile }) {
     if (!text) return;
     const options = poll?.map((o) => o.trim()).filter(Boolean) ?? null;
     if (poll && (!options || options.length < 2)) { toast.error("Polls need at least 2 options"); return; }
+    const safety = contentSafetyError([text, ...(options ?? [])].join(" "));
+    if (safety) { toast.error(safety); return; }
+    if (!profile.hostel) return;
     setBusy(true);
-    const { error } = await supabase.from("posts").insert({ body: text.slice(0, 1000), category: cat, hostel: profile.hostel!, author_id: profile.id, poll_options: options });
+    const { error } = await supabase.from("posts").insert({ body: text.slice(0, 1000), category: cat, hostel: profile.hostel, author_id: profile.id, poll_options: options });
     setBusy(false);
     if (error) { toast.error(error.message); return; }
     toast.success("Posted anonymously · +10 pts for " + profile.hostel);

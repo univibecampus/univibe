@@ -4,22 +4,20 @@ import { otpRequestSchema, otpVerifySchema, generateOtp, otpExpiresAt } from "./
 export const sendOtp = createServerFn({ method: "POST" })
   .inputValidator(input => otpRequestSchema.parse(input))
   .handler(async ({ data }) => {
-    const gatewayKey = process.env['LOVABLE_API_KEY'];
     const brevoKey = process.env['BREVO_API_KEY'];
-    if (!gatewayKey || !brevoKey) return { ok: false, error: "Email delivery is not configured" };
+    if (!brevoKey) return { ok: false, error: "Email delivery is not configured" };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { otpHash } = await import("./otp.server");
     const code = generateOtp();
     const hash = await otpHash(data.email, data.purpose, code);
     const { error } = await supabaseAdmin.from("email_otps").upsert({ email: data.email, purpose: data.purpose, otp_hash: hash, expires_at: otpExpiresAt(Date.now()), attempts: 0, consumed_at: null });
     if (error) return { ok: false, error: "Could not prepare verification code" };
-    const response = await fetch("https://connector-gateway.lovable.dev/brevo/v3/smtp/email", {
+    const response = await fetch("https://api.brevo.com/v3/smtp/email", {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${gatewayKey}`, "X-Connection-Api-Key": brevoKey },
+      headers: { "Content-Type": "application/json", "api-key": brevoKey },
       body: JSON.stringify({ sender: { email: "univibelabs.in@gmail.com", name: "UniVibe Campus" }, to: [{ email: data.email }], subject: data.purpose === "signup" ? "Your UniVibe CU verification code" : "Reset your UniVibe password", textContent: `Your UniVibe verification code is ${code}. It expires in 10 minutes and can be used once. Never share this code.\n\nAn independent student community. Not affiliated with Chandigarh University.` }),
     });
     if (!response.ok) {
-      // Provider responses may echo recipients or message bodies; never log OTPs.
       await supabaseAdmin.from("email_otps").delete().eq("email", data.email).eq("purpose", data.purpose).eq("otp_hash", hash);
       return { ok: false, error: `Brevo could not send the code (${response.status}). Please try again later.` };
     }

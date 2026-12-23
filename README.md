@@ -1,24 +1,17 @@
 # UniVibe
 
-Implement exactly the screenshot and nothing else
+Campus community web application built for student onboarding and verified authentication, combining a React/TypeScript frontend, serverless OTP verification, and relational database tooling.
 
-This project was built with [Lovable](https://lovable.dev).
+## Live Deployment
+- Preview: [univibe-jade.vercel.app](https://univibe-jade.vercel.app/)
+- Primary Domain: [univibe.club](https://univibe.club/)
 
-## Build with Lovable
+## Why I Built This
+Campus groups and student communities often struggle with low-trust signups and scattered onboarding flows. UniVibe focuses on a clean authentication experience (`/auth`) backed by server-side verification and structured persistence instead of client-only mock state.
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/753e13e3-31da-4daa-91be-04b8545453de).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
+## Architecture Overview
+```text
+Client (React + TypeScript + Tailwind CSS)
+  ├── /auth onboarding & verification UI
+  ├── Serverless API (/api/verify-otp.ts)
+  └── Data Layer (Supabase + Drizzle ORM migrations)
